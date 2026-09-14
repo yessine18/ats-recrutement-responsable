@@ -18,9 +18,10 @@ import {
 
 interface SidebarProps {
   candidateCount?: number;
+  jobCount?: number;
 }
 
-export function Sidebar({ candidateCount }: SidebarProps) {
+export function Sidebar({ candidateCount, jobCount }: SidebarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -42,9 +43,9 @@ export function Sidebar({ candidateCount }: SidebarProps) {
       label: "Offres d'emploi",
       href: "/jobs",
       icon: Briefcase,
-      badge: "Bientôt",
+      badge: jobCount !== undefined ? String(jobCount) : undefined,
       active: pathname.startsWith("/jobs"),
-      placeholder: true,
+      placeholder: false,
     },
     {
       label: "Entretiens",

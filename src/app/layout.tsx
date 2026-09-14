@@ -15,17 +15,24 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   let candidateCount = 0;
+  let jobCount = 0;
   try {
-    candidateCount = await prisma.candidate.count();
+    const [candC, jobC] = await Promise.all([
+      prisma.candidate.count(),
+      prisma.job.count(),
+    ]);
+    candidateCount = candC;
+    jobCount = jobC;
   } catch {
     candidateCount = 0;
+    jobCount = 0;
   }
 
   return (
     <html lang="fr">
       <body className="min-h-screen flex bg-slate-50 text-slate-900 antialiased">
         {/* Desktop & Mobile Sidebar */}
-        <Sidebar candidateCount={candidateCount} />
+        <Sidebar candidateCount={candidateCount} jobCount={jobCount} />
 
         {/* Main Application Container */}
         <div className="flex-1 flex flex-col min-w-0">

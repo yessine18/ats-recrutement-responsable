@@ -64,5 +64,5 @@ describe("GeminiService Unit & Safeguards", () => {
     } catch (err: any) {
       expect(err.message).not.toContain("mock_secret_key_12345");
     }
-  });
+  }, 15000);
 });

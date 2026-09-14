@@ -1,0 +1,60 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getJobService } from "@/server/domain/job.service";
+import { updateJobSchema } from "@/types/job";
+
+export async function GET(
+  _request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const jobService = getJobService();
+    const job = await jobService.getJobById(params.id);
+
+    if (!job) {
+      return NextResponse.json(
+        { success: false, error: "Offre d'emploi introuvable." },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ success: true, data: job });
+  } catch (err: any) {
+    console.error(`[API Error GET /api/jobs/${params.id}]:`, err);
+    return NextResponse.json(
+      { success: false, error: "Erreur lors de la récupération du poste." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const body = await request.json();
+    const parsed = updateJobSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Données de mise à jour invalides.",
+          details: parsed.error.format(),
+        },
+        { status: 400 }
+      );
+    }
+
+    const jobService = getJobService();
+    const updated = await jobService.updateJob(params.id, parsed.data);
+
+    return NextResponse.json({ success: true, data: updated });
+  } catch (err: any) {
+    console.error(`[API Error PATCH /api/jobs/${params.id}]:`, err);
+    return NextResponse.json(
+      { success: false, error: err.message || "Erreur lors de la mise à jour de l'offre." },
+      { status: 500 }
+    );
+  }
+}
