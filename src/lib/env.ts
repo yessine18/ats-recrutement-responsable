@@ -3,8 +3,8 @@ import { z } from "zod";
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DATABASE_URL: z.string().url().default("postgresql://ats_user:ats_password@localhost:5432/ats_db?schema=public"),
-  OPENAI_API_KEY: z.string().min(1).default("sk-placeholder"),
-  OPENAI_MODEL: z.string().default("gpt-4o-mini"),
+  GEMINI_API_KEY: z.string().min(1).default("placeholder_gemini_api_key"),
+  GEMINI_MODEL: z.string().default("gemini-3.5-flash-lite"),
   S3_ENDPOINT: z.string().default("http://localhost:9000"),
   S3_REGION: z.string().default("eu-west-3"),
   S3_BUCKET_NAME: z.string().default("ats-candidate-cvs"),
