@@ -1,5 +1,3 @@
-import { FactExtractionResult } from "./ai";
-
 export interface CandidateFactDTO {
   id: string;
   candidateId: string;

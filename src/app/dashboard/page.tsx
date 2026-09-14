@@ -2,7 +2,6 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import {
   Users,
-  Briefcase,
   FileCheck2,
   Clock,
   Sparkles,
