@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getStorageService, PathTraversalError } from "@/services/storage/storage.service";
+import { getStorageService, PathTraversalError } from "@/server/integrations/storage/storage.service";
 
 export async function GET(
   _request: NextRequest,

@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import {
   CriteriaAssessmentService,
   getCriteriaAssessmentService,
-} from "@/services/ai/criteria-assessment.service";
+} from "@/server/integrations/ai/criteria-assessment.service";
 import { OverrideAssessmentInput, CreateNoteInput, InterviewQuestionsResult } from "@/types/assessment";
 import { AssessmentStatus } from "@prisma/client";
 

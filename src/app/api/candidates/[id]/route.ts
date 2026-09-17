@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { PipelineStatus, HiringDecision } from "@prisma/client";
 import { z } from "zod";
 import { auditService, AuditAction } from "@/server/domain/audit.service";
-import { getStorageService } from "@/services/storage/storage.service";
+import { getStorageService } from "@/server/integrations/storage/storage.service";
 
 import { isValidPipelineTransition } from "@/types/candidate";
 

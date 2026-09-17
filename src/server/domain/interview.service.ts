@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { env } from "@/lib/env";
-import { n8nService, N8nService } from "@/services/n8n/n8n.service";
+import { n8nService, N8nService } from "@/server/integrations/n8n/n8n.service";
 import {
   CreateInterviewInput,
   createInterviewSchema,

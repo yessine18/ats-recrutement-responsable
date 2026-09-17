@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
-import { getStorageService } from "@/services/storage/storage.service";
-import { getDocumentExtractorService, UnreadableDocumentError } from "@/services/parsing/extractor.service";
-import { getCVExtractionService } from "@/services/ai/cv-extraction.service";
+import { getStorageService } from "@/server/integrations/storage/storage.service";
+import { getDocumentExtractorService, UnreadableDocumentError } from "@/server/integrations/parsing/extractor.service";
+import { getCVExtractionService } from "@/server/integrations/ai/cv-extraction.service";
 import { CandidateDTO, CandidateIngestionResult } from "@/types/candidate";
 import { randomUUID } from "crypto";
 import { auditService, AuditAction } from "./audit.service";

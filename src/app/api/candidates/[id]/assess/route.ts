@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAssessmentService } from "@/server/domain/assessment.service";
-import { GeminiApiError, GeminiConfigurationError } from "@/services/ai/gemini.service";
+import { GeminiApiError, GeminiConfigurationError } from "@/server/integrations/ai/gemini.service";
 
 export async function POST(
   request: NextRequest,
