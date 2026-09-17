@@ -18,7 +18,7 @@ export const envSchema = z.object({
   N8N_INTERVIEW_COMPLETED_WEBHOOK_URL: z.string().optional(),
   N8N_INTERVIEW_OVERDUE_WEBHOOK_URL: z.string().optional(),
   INTERVIEW_FEEDBACK_SLA_DAYS: z.coerce.number().positive().default(5),
-  CRON_SECRET: z.string().min(16),
+  CRON_SECRET: z.string().min(16).default("build-placeholder-cron-secret"),
   CALENDAR_ORGANIZER_EMAIL: z.string().email().default("recruitment@zen.com"),
   CALENDAR_ORGANIZER_NAME: z.string().default("ZEN Talent Acquisition"),
   DATA_RETENTION_DAYS: z.coerce.number().default(730),
