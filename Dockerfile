@@ -4,10 +4,14 @@
 
 FROM node:20-alpine AS base
 
-# Install dependencies only when needed
-FROM base AS deps
+# Prisma requires OpenSSL at runtime
+RUN apk add --no-cache openssl
 
-RUN apk add --no-cache libc6-compat
+# ------------------------------------------------------------------------------
+# Dependencies
+# ------------------------------------------------------------------------------
+
+FROM base AS deps
 
 WORKDIR /app
 
@@ -15,7 +19,10 @@ COPY package.json package-lock.json* ./
 
 RUN npm ci
 
-# Rebuild the source code only when needed
+# ------------------------------------------------------------------------------
+# Builder
+# ------------------------------------------------------------------------------
+
 FROM base AS builder
 
 WORKDIR /app
@@ -24,16 +31,18 @@ COPY --from=deps /app/node_modules ./node_modules
 
 COPY . .
 
-# Generate Prisma Client
+# Generate Prisma Client with the correct Alpine/OpenSSL engine
 RUN npx prisma generate
 
-# Build Next.js
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
 RUN npm run build
 
-# Production image
+# ------------------------------------------------------------------------------
+# Production
+# ------------------------------------------------------------------------------
+
 FROM base AS runner
 
 WORKDIR /app
@@ -51,9 +60,12 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/prisma ./prisma
 
+# Give the runtime user permission to write Next.js cache
+RUN mkdir -p /app/.next/cache \
+    && chown -R nextjs:nodejs /app/.next
+
 USER nextjs
 
-# Render provides PORT=10000 at runtime
 EXPOSE 10000
 
 CMD ["npm", "start"]
