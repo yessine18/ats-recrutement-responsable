@@ -2,81 +2,109 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Sparkles, ShieldCheck, UploadCloud } from "lucide-react";
 
-export function TopHeader() {
+interface TopHeaderProps {
+  candidateCount?: number;
+  jobCount?: number;
+  interviewCount?: number;
+}
+
+export function TopHeader({ candidateCount, jobCount, interviewCount }: TopHeaderProps) {
   const pathname = usePathname();
 
-  const getBreadcrumb = () => {
-    if (pathname === "/dashboard" || pathname === "/") {
-      return [{ label: "Tableau de bord", href: "/dashboard" }];
-    }
-    if (pathname === "/candidates") {
-      return [{ label: "Candidats", href: "/candidates" }];
-    }
-    if (pathname.startsWith("/candidates/")) {
-      return [
-        { label: "Candidats", href: "/candidates" },
-        { label: "Dossier Candidat", href: pathname },
-      ];
-    }
-    if (pathname.startsWith("/jobs")) {
-      return [{ label: "Offres d'emploi", href: "/jobs" }];
-    }
-    if (pathname.startsWith("/settings")) {
-      return [{ label: "Conformité & RGPD", href: "/settings/privacy" }];
-    }
-    return [{ label: "Espace Recrutement", href: "/dashboard" }];
-  };
-
-  const breadcrumbs = getBreadcrumb();
+  const navLinks = [
+    {
+      label: "Tableau de bord",
+      href: "/dashboard",
+      active: pathname === "/dashboard" || pathname === "/",
+    },
+    {
+      label: "Candidats",
+      href: "/candidates",
+      count: candidateCount,
+      active: pathname.startsWith("/candidates"),
+    },
+    {
+      label: "Offres d'emploi",
+      href: "/jobs",
+      count: jobCount,
+      active: pathname.startsWith("/jobs"),
+    },
+    {
+      label: "Entretiens",
+      href: "/entretiens",
+      count: interviewCount,
+      active: pathname.startsWith("/entretiens") || pathname.startsWith("/interviews"),
+    },
+  ];
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 w-full items-center justify-between border-b border-slate-200 bg-white/95 px-6 backdrop-blur-md">
-      {/* Breadcrumb Navigation */}
-      <nav aria-label="Fil d'Ariane" className="flex items-center gap-1.5 text-xs text-slate-500">
-        <Link href="/dashboard" className="hover:text-slate-900 transition-colors font-medium">
-          ZEN ATS
+    <header className="sticky top-0 z-50 flex min-h-[90px] w-full items-center justify-between border-b border-white/6 bg-zen-ink/95 backdrop-blur-md px-6 lg:px-12 text-white select-none transition-all duration-300">
+      {/* Brand Identity */}
+      <div className="flex items-center gap-6">
+        <Link href="/dashboard" className="flex items-center gap-3.5 group btn-press" aria-label="ZEN Group - Accueil">
+          <Image
+            src="/logo_zen_group.png"
+            alt="ZEN Group"
+            width={180}
+            height={50}
+            priority
+            className="h-11 sm:h-12 w-auto object-contain transition-transform group-hover:scale-[1.02]"
+          />
         </Link>
-        {breadcrumbs.map((crumb, idx) => (
-          <React.Fragment key={crumb.label}>
-            <ChevronRight className="h-3 w-3 text-slate-400" />
-            <span
-              className={
-                idx === breadcrumbs.length - 1
-                  ? "font-semibold text-slate-900"
-                  : "hover:text-slate-900 transition-colors"
-              }
+      </div>
+
+      {/* Center & Right Navigation matching .site-header & .header-nav */}
+      <nav className="flex items-center gap-6 lg:gap-8 font-sans text-sm">
+        <div className="hidden md:flex items-center gap-7 lg:gap-9">
+          {navLinks.map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              className={`pill-press flex items-center gap-1.5 transition-all ${
+                item.active
+                  ? "text-white font-bold opacity-100"
+                  : "text-white/80 hover:text-white hover:opacity-100"
+              }`}
             >
-              {crumb.label}
-            </span>
-          </React.Fragment>
-        ))}
-      </nav>
-
-      {/* Right Header Status & Action Indicators */}
-      <div className="flex items-center gap-3">
-        <div className="hidden sm:flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] text-slate-600 font-medium">
-          <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          <span>Gemini 3.5 Flash Lite</span>
+              <span>{item.label}</span>
+              {item.count !== undefined && (
+                <span className="text-xs font-display font-bold text-zen-lime ml-0.5">
+                  ({item.count})
+                </span>
+              )}
+            </Link>
+          ))}
         </div>
 
-        <div className="hidden md:flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] text-emerald-800 font-semibold">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-          <span>Contrôle 100% Humain</span>
+        {/* .nav-deadline Telemetry Block from ZEN site */}
+        <div className="hidden sm:grid gap-0.5 pl-6 border-l border-white/15 text-left">
+          <span className="text-[#91a09a] text-[9px] font-bold tracking-widest uppercase font-display">
+            GOUVERNANCE IA
+          </span>
+          <strong className="text-zen-lime font-display font-extrabold text-[13px] tracking-wide">
+            100% HUMAINE
+          </strong>
         </div>
 
-        {pathname !== "/candidates" && (
+        {/* .nav-cta Button from ZEN site */}
+        {pathname !== "/candidates" ? (
           <Link
             href="/candidates"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-slate-800 transition-colors"
+            className="btn-press flex items-center gap-2.5 px-4 py-2.5 border border-white/30 text-white font-sans font-bold text-xs uppercase tracking-wider hover:border-zen-lime hover:text-zen-lime hover:bg-white/5 transition-colors rounded-[2px] shadow-sm"
           >
-            <UploadCloud className="h-3.5 w-3.5" />
             <span>Ingestion CV</span>
+            <span className="text-zen-lime font-bold">↓</span>
           </Link>
+        ) : (
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-[2px] bg-zen-ink-2 border border-white/15 text-xs text-[#b8c1bd]">
+            <span className="h-2 w-2 rounded-full bg-zen-lime animate-pulse" />
+            <span className="font-display font-bold uppercase text-[11px] text-white">IA EN LIGNE</span>
+          </div>
         )}
-      </div>
+      </nav>
     </header>
   );
 }

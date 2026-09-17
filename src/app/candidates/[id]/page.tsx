@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { interviewService } from "@/server/domain/interview.service";
 import { CandidateWorkspace } from "@/components/dossier/candidate-workspace";
 
 export const dynamic = "force-dynamic";
@@ -63,6 +64,8 @@ export default async function CandidateDossierPage({ params }: DossierPageProps)
       ? (latestEvent.payload as any).interviewQuestions
       : [];
 
+  const interviews = await interviewService.getCandidateInterviews(candidate.id);
+
   const payload = {
     id: candidate.id,
     fullName: candidate.fullName,
@@ -125,6 +128,7 @@ export default async function CandidateDossierPage({ params }: DossierPageProps)
       content: n.content,
       createdAt: n.createdAt.toISOString(),
     })),
+    interviews,
     interviewQuestions,
   };
 

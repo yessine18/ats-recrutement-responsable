@@ -4,6 +4,7 @@ import { getDocumentExtractorService, UnreadableDocumentError } from "@/services
 import { getCVExtractionService } from "@/services/ai/cv-extraction.service";
 import { CandidateDTO, CandidateIngestionResult } from "@/types/candidate";
 import { randomUUID } from "crypto";
+import { auditService, AuditAction } from "./audit.service";
 
 export interface IngestionOptions {
   jobId?: string;
@@ -84,6 +85,19 @@ export class CandidateIngestionService {
           include: {
             documents: true,
             facts: true,
+          },
+        });
+
+        await auditService.log({
+          action: AuditAction.CANDIDATE_CREATED,
+          targetEntity: "Candidate",
+          targetId: created.id,
+          metadata: {
+            fullName: created.fullName,
+            email: created.email,
+            jobId: created.jobId,
+            fileName,
+            unreadableDocument: true,
           },
         });
 
@@ -238,6 +252,19 @@ export class CandidateIngestionService {
       include: {
         documents: true,
         facts: true,
+      },
+    });
+
+    await auditService.log({
+      action: AuditAction.CANDIDATE_CREATED,
+      targetEntity: "Candidate",
+      targetId: created.id,
+      metadata: {
+        fullName: created.fullName,
+        email: created.email,
+        jobId: created.jobId,
+        fileName,
+        isDuplicate: isDuplicate ?? false,
       },
     });
 

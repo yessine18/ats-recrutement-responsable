@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { CreateJobInput, UpdateJobInput, CreateCriterionInput, JobListItem, JobDetail } from "@/types/job";
 import { JobStatus } from "@prisma/client";
+import { auditService, AuditAction } from "./audit.service";
 
 export class JobService {
   /**
@@ -97,7 +98,7 @@ export class JobService {
   /**
    * Creates a new job with optional criteria in a single transaction.
    */
-  async createJob(input: CreateJobInput): Promise<JobDetail> {
+  async createJob(input: CreateJobInput, actorEmail?: string): Promise<JobDetail> {
     const createdJob = await prisma.$transaction(async (tx) => {
       const job = await tx.job.create({
         data: {
@@ -120,6 +121,22 @@ export class JobService {
         });
       }
 
+      await auditService.log(
+        {
+          actorEmail,
+          action: AuditAction.JOB_CREATED,
+          targetEntity: "Job",
+          targetId: job.id,
+          metadata: {
+            title: job.title,
+            department: job.department,
+            status: job.status,
+            criteriaCount: input.criteria?.length || 0,
+          },
+        },
+        tx
+      );
+
       return job;
     });
 
@@ -133,7 +150,12 @@ export class JobService {
   /**
    * Updates an existing job's metadata or status.
    */
-  async updateJob(id: string, input: UpdateJobInput): Promise<JobDetail> {
+  async updateJob(id: string, input: UpdateJobInput, actorEmail?: string): Promise<JobDetail> {
+    const previous = await prisma.job.findUnique({
+      where: { id },
+      select: { id: true, title: true, status: true },
+    });
+
     await prisma.job.update({
       where: { id },
       data: {
@@ -142,6 +164,20 @@ export class JobService {
         ...(input.location && { location: input.location }),
         ...(input.description && { description: input.description }),
         ...(input.status && { status: input.status }),
+      },
+    });
+
+    const isArchived = input.status === JobStatus.CLOSED && previous?.status !== JobStatus.CLOSED;
+
+    await auditService.log({
+      actorEmail,
+      action: isArchived ? AuditAction.JOB_ARCHIVED : AuditAction.JOB_UPDATED,
+      targetEntity: "Job",
+      targetId: id,
+      metadata: {
+        title: input.title || previous?.title,
+        previousStatus: previous?.status,
+        newStatus: input.status,
       },
     });
 
@@ -181,6 +217,58 @@ export class JobService {
         jobId,
       },
     });
+  }
+
+  /**
+   * Deletes a job only if it has 0 associated candidates.
+   * If candidates are enrolled, throws an Error instructing the caller to archive the job instead.
+   */
+  async deleteJob(id: string, actorEmail?: string): Promise<{ success: boolean; id: string }> {
+    const job = await prisma.job.findUnique({
+      where: { id },
+      include: {
+        _count: {
+          select: { candidates: true },
+        },
+      },
+    });
+
+    if (!job) {
+      const err: any = new Error("Offre d'emploi introuvable.");
+      err.code = "NOT_FOUND";
+      throw err;
+    }
+
+    if (job._count.candidates > 0) {
+      const err: any = new Error(
+        "Impossible de supprimer un poste avec des candidats associés. Veuillez archiver le poste."
+      );
+      err.code = "JOB_HAS_CANDIDATES";
+      throw err;
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.job.delete({
+        where: { id },
+      });
+
+      await auditService.log(
+        {
+          actorEmail,
+          action: AuditAction.JOB_DELETED,
+          targetEntity: "Job",
+          targetId: id,
+          metadata: {
+            title: job.title,
+            department: job.department,
+            deletedAt: new Date().toISOString(),
+          },
+        },
+        tx
+      );
+    });
+
+    return { success: true, id };
   }
 }
 

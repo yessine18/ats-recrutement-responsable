@@ -4,16 +4,27 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  Briefcase,
   ArrowLeft,
   Plus,
   Trash2,
   AlertCircle,
-  CheckCircle2,
-  ShieldCheck,
-  Layers,
+  Cpu,
 } from "lucide-react";
 import { CriterionCategory, CriterionImportance, JobStatus } from "@prisma/client";
+import { ZenSelect } from "@/components/ui/zen-select";
+
+const CATEGORY_OPTIONS = [
+  { value: CriterionCategory.TECHNICAL_SKILL, label: "Compétence Technique", description: "Outils, langages, stacks" },
+  { value: CriterionCategory.EXPERIENCE, label: "Expérience Métier", description: "Années d'expérience, réalisations" },
+  { value: CriterionCategory.LANGUAGE, label: "Langue", description: "Niveau de langue" },
+  { value: CriterionCategory.ARCHITECTURE, label: "Architecture", description: "Patterns & conception logicielle" },
+  { value: CriterionCategory.AUTOMATION, label: "Automatisation", description: "Pipelines, agents, CI/CD" },
+];
+
+const IMPORTANCE_OPTIONS = [
+  { value: CriterionImportance.REQUIRED, label: "Required (Exigé)", badge: "EXIGÉ" },
+  { value: CriterionImportance.PREFERRED, label: "Preferred (Souhaité)", badge: "ATOUT" },
+];
 
 interface CriterionDraft {
   id: string;
@@ -118,187 +129,234 @@ export default function NewJobPage() {
 
       router.push(`/jobs/${data.data.id}`);
     } catch (err: any) {
-      setError(err.message || "Impossible d'enregistrer l'offre.");
+      setError(err.message || "Erreur inattendue.");
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 animate-fadeIn pb-12">
+    <div className="w-full max-w-[1100px] mx-auto px-6 sm:px-10 py-10 lg:py-14 space-y-8 animate-reveal">
       {/* Back Link */}
-      <div>
-        <Link
-          href="/jobs"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Retour aux offres
-        </Link>
-      </div>
+      <Link
+        href="/jobs"
+        className="inline-flex items-center gap-2 font-display text-xs text-zen-muted hover:text-zen-ink uppercase tracking-wider font-bold transition-colors"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        <span>Retour aux offres d&apos;emploi</span>
+      </Link>
 
-      {/* Page Header */}
-      <div className="border-b border-slate-200 pb-4">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
-          <Briefcase className="h-6 w-6 text-slate-700" />
-          Nouvelle Offre de Recrutement
+      {/* Header matching ZEN site */}
+      <div className="pb-6 border-b border-zen-line space-y-2">
+        <div className="flex items-center gap-2">
+          <span className="font-display text-xs font-extrabold text-zen-lime-dark">02 / SPÉCIFICATION</span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-zen-ink m-0">
+          Nouvelle Offre d&apos;Emploi & Critères
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Définissez l&apos;intitulé du poste et les critères d&apos;évaluation factuels qui guideront l&apos;analyse éthique des candidatures.
+        <p className="text-sm text-zen-muted font-sans m-0">
+          Configurez l&apos;offre et ses critères d&apos;évaluation factuels pour l&apos;analyse responsable des candidatures.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 flex items-start gap-3 text-rose-800">
-          <AlertCircle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
-          <div className="text-sm font-medium">{error}</div>
+        <div className="rounded-[2px] border border-zen-danger bg-zen-danger-soft p-4 font-display text-xs text-zen-danger font-bold flex items-center gap-2.5">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-8">
-        {/* Section 1: Informations Générales */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
-          <div className="border-b border-slate-100 pb-3">
-            <h2 className="text-base font-semibold text-slate-900">1. Informations Générales du Poste</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Détails administratifs et organisationnels du recrutement.</p>
+        {/* Section 1: General Info */}
+        <div className="relative bg-white border border-zen-line p-6 sm:p-8 before:content-[''] before:absolute before:w-[5px] before:top-[-1px] before:bottom-[-1px] before:left-[-1px] before:bg-zen-lime space-y-6">
+          <div className="pb-3 border-b border-zen-line font-display text-xs font-bold text-zen-ink uppercase tracking-wider">
+            01 / Informations Générales du Poste
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5 sm:col-span-2">
-              <label htmlFor="title" className="block text-xs font-semibold text-slate-700">
-                Intitulé du poste <span className="text-rose-500">*</span>
+          <div className="space-y-5">
+            <div className="space-y-2">
+              <label className="text-xs uppercase font-display font-bold text-zen-muted block">
+                Intitulé du poste *
               </label>
               <input
-                id="title"
                 type="text"
                 required
-                placeholder="Ex: Ingénieur Fullstack IA / Python"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                placeholder="Ex : Senior Fullstack Engineer — Cloud & AI"
+                className="w-full h-12 rounded-[2px] border border-zen-line bg-white px-3.5 font-display text-sm font-bold text-zen-ink focus:border-zen-ink focus:outline-none"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="department" className="block text-xs font-semibold text-slate-700">
-                Département / Équipe <span className="text-rose-500">*</span>
-              </label>
-              <input
-                id="department"
-                type="text"
-                required
-                placeholder="Ex: R&D / Ingénierie"
-                value={department}
-                onChange={(e) => setDepartment(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="space-y-2">
+                <label className="text-xs uppercase font-display font-bold text-zen-muted block">
+                  Département / Pôle *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                  placeholder="Ex : Ingénierie Produit"
+                  className="w-full h-12 rounded-[2px] border border-zen-line bg-white px-3.5 font-display text-sm font-bold text-zen-ink focus:border-zen-ink focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs uppercase font-display font-bold text-zen-muted block">
+                  Localisation *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="Ex : Tunis, Sousse (Hybride) ou Télétravail"
+                  className="w-full h-12 rounded-[2px] border border-zen-line bg-white px-3.5 font-display text-sm font-bold text-zen-ink focus:border-zen-ink focus:outline-none"
+                />
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="location" className="block text-xs font-semibold text-slate-700">
-                Localisation <span className="text-rose-500">*</span>
-              </label>
-              <input
-                id="location"
-                type="text"
-                required
-                placeholder="Ex: Paris (Hybride) ou Télétravail"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
-              />
-            </div>
-
-            <div className="space-y-1.5 sm:col-span-2">
-              <label htmlFor="status" className="block text-xs font-semibold text-slate-700">
-                Statut de publication
-              </label>
-              <select
-                id="status"
-                value={status}
-                onChange={(e) => setStatus(e.target.value as JobStatus)}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
-              >
-                <option value={JobStatus.OPEN}>Ouvert aux candidatures (Actif)</option>
-                <option value={JobStatus.DRAFT}>Brouillon (Non visible)</option>
-                <option value={JobStatus.CLOSED}>Clôturé</option>
-              </select>
-            </div>
-
-            <div className="space-y-1.5 sm:col-span-2">
-              <label htmlFor="description" className="block text-xs font-semibold text-slate-700">
-                Description du poste & Missions <span className="text-rose-500">*</span>
+            <div className="space-y-2">
+              <label className="text-xs uppercase font-display font-bold text-zen-muted block">
+                Description du poste & contexte *
               </label>
               <textarea
-                id="description"
                 required
                 rows={4}
-                placeholder="Décrivez les objectifs du rôle, les missions clés et l'environnement technique..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                placeholder="Décrivez les missions, le contexte technique et les responsabilités du rôle..."
+                className="w-full rounded-[2px] border border-zen-line bg-white p-3.5 font-sans text-xs sm:text-sm text-zen-ink focus:border-zen-ink focus:outline-none"
               />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs uppercase font-display font-bold text-zen-muted block">
+                Statut initial de l&apos;offre
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { val: JobStatus.OPEN, label: "OPEN — Ouvert aux candidatures" },
+                  { val: JobStatus.DRAFT, label: "DRAFT — Brouillon interne" },
+                ].map((s) => (
+                  <button
+                    key={s.val}
+                    type="button"
+                    onClick={() => setStatus(s.val)}
+                    className={`px-4 py-2.5 rounded-[2px] font-display text-xs uppercase font-bold tracking-wider transition-colors ${
+                      status === s.val
+                        ? "bg-zen-ink text-zen-lime border border-zen-ink"
+                        : "bg-white border border-zen-line text-zen-muted hover:border-zen-ink hover:text-zen-ink"
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Section 2: Critères d'Évaluation Factuels */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                <Layers className="h-5 w-5 text-indigo-600" />
-                2. Critères d&apos;Évaluation Factuels
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Chaque critère sera évalué indépendamment par l&apos;IA (Preuve trouvée, Flou, ou Non mentionné) sans score global.
-              </p>
-            </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 border border-indigo-100">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Zéro score algorithmique
+        {/* Section 2: Criteria Builder */}
+        <div className="bg-white border border-zen-line p-6 sm:p-8 space-y-6">
+          <div className="space-y-1 pb-3 border-b border-zen-line">
+            <span className="font-display font-bold text-xs text-zen-ink uppercase tracking-wider block">
+              02 / Critères d&apos;Évaluation Factuels ({criteria.length})
             </span>
+            <p className="text-xs text-zen-muted font-sans m-0">
+              Ces critères seront évalués face aux faits extraits du CV par Gemini 3.5 Flash Lite sans notation globale.
+            </p>
           </div>
 
-          {/* Existing criteria list */}
-          <div className="space-y-2.5">
-            {criteria.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500">
-                Aucun critère défini pour le moment. Ajoutez au moins un critère ci-dessous.
+          {/* Add Criterion Sub-Form (.finder-card style) */}
+          <div className="p-5 rounded-[2px] border border-zen-line bg-zen-paper space-y-4">
+            <span className="text-xs uppercase font-display font-bold text-zen-muted block">
+              Ajouter un critère d&apos;évaluation
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div className="sm:col-span-6">
+                <input
+                  type="text"
+                  value={newCritTitle}
+                  onChange={(e) => setNewCritTitle(e.target.value)}
+                  placeholder="Intitulé du critère (ex: PostgreSQL, Docker, Anglais C1)..."
+                  className="w-full h-11 rounded-[2px] border border-zen-line bg-white px-3 font-display text-xs text-zen-ink font-bold focus:border-zen-ink focus:outline-none"
+                />
               </div>
+
+              <div className="sm:col-span-3">
+                <ZenSelect
+                  value={newCritCategory}
+                  onChange={(val) => setNewCritCategory(val as CriterionCategory)}
+                  options={CATEGORY_OPTIONS}
+                  size="lg"
+                  variant="default"
+                />
+              </div>
+
+              <div className="sm:col-span-3">
+                <ZenSelect
+                  value={newCritImportance}
+                  onChange={(val) => setNewCritImportance(val as CriterionImportance)}
+                  options={IMPORTANCE_OPTIONS}
+                  size="lg"
+                  variant="default"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={handleAddCriterion}
+                disabled={!newCritTitle.trim()}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-zen-ink text-zen-lime font-display text-xs font-bold uppercase tracking-wider hover:bg-zen-ink-2 disabled:opacity-40 transition-colors"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Ajouter le critère</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Current Criteria Specification List */}
+          <div className="space-y-3">
+            {criteria.length === 0 ? (
+              <p className="text-xs text-zen-muted italic py-4 font-sans m-0">
+                Aucun critère défini pour ce poste. Ajoutez au moins 1 critère pour permettre l&apos;évaluation IA.
+              </p>
             ) : (
               criteria.map((crit, idx) => (
                 <div
                   key={crit.id}
-                  className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-slate-50 transition-colors"
+                  className="flex items-center justify-between p-4 rounded-[2px] border border-zen-line bg-white hover:border-zen-ink transition-colors"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-700">
-                      {idx + 1}
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <span className="font-display font-extrabold text-sm text-zen-lime-dark">
+                      {String(idx + 1).padStart(2, "0")}
                     </span>
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-slate-900 truncate">{crit.title}</div>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="inline-flex items-center rounded-md bg-white border border-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-600">
-                          {crit.category}
-                        </span>
-                        <span
-                          className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-semibold ${
-                            crit.importance === CriterionImportance.REQUIRED
-                              ? "bg-rose-50 text-rose-700 border border-rose-200"
-                              : "bg-slate-100 text-slate-600"
-                          }`}
-                        >
-                          {crit.importance === CriterionImportance.REQUIRED ? "Exigé (Required)" : "Apprécié (Preferred)"}
-                        </span>
-                      </div>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="font-display font-bold text-sm text-zen-ink">{crit.title}</span>
+                      <span className="text-[10px] uppercase font-display font-bold px-2 py-0.5 rounded-[2px] bg-zen-paper border border-zen-line text-zen-green">
+                        {crit.category}
+                      </span>
+                      <span
+                        className={`text-[10px] uppercase font-display font-bold px-2 py-0.5 rounded-[2px] ${
+                          crit.importance === "REQUIRED"
+                            ? "bg-zen-ink text-white"
+                            : "bg-zen-paper border border-zen-line text-zen-muted"
+                        }`}
+                      >
+                        {crit.importance === "REQUIRED" ? "Requis" : "Souhaité"}
+                      </span>
                     </div>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => handleRemoveCriterion(crit.id)}
-                    aria-label="Supprimer le critère"
-                    className="text-slate-400 hover:text-rose-600 p-1 rounded-md transition-colors"
+                    className="text-zen-muted hover:text-zen-danger p-1.5 transition-colors"
+                    title="Supprimer ce critère"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -306,85 +364,23 @@ export default function NewJobPage() {
               ))
             )}
           </div>
-
-          {/* Add new criterion sub-form */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
-            <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-              <Plus className="h-3.5 w-3.5" />
-              Ajouter un nouveau critère
-            </span>
-
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-              <div className="sm:col-span-6">
-                <input
-                  type="text"
-                  placeholder="Intitulé du critère (ex: Expérience pratique de Docker...)"
-                  value={newCritTitle}
-                  onChange={(e) => setNewCritTitle(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
-                />
-              </div>
-
-              <div className="sm:col-span-3">
-                <select
-                  value={newCritCategory}
-                  onChange={(e) => setNewCritCategory(e.target.value as CriterionCategory)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:border-slate-900 focus:outline-none"
-                >
-                  <option value={CriterionCategory.TECHNICAL_SKILL}>Compétence Technique</option>
-                  <option value={CriterionCategory.ARCHITECTURE}>Architecture</option>
-                  <option value={CriterionCategory.AUTOMATION}>Automatisation</option>
-                  <option value={CriterionCategory.EXPERIENCE}>Expérience</option>
-                  <option value={CriterionCategory.LANGUAGE}>Langue</option>
-                </select>
-              </div>
-
-              <div className="sm:col-span-3 flex gap-2">
-                <select
-                  value={newCritImportance}
-                  onChange={(e) => setNewCritImportance(e.target.value as CriterionImportance)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:border-slate-900 focus:outline-none"
-                >
-                  <option value={CriterionImportance.REQUIRED}>Requis</option>
-                  <option value={CriterionImportance.PREFERRED}>Préféré</option>
-                </select>
-
-                <button
-                  type="button"
-                  onClick={handleAddCriterion}
-                  className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors shrink-0"
-                >
-                  Ajouter
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+        {/* Submit Actions */}
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-zen-line">
           <Link
             href="/jobs"
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+            className="px-6 py-3 rounded-[2px] border border-zen-line bg-white text-zen-muted hover:text-zen-ink font-display text-xs uppercase font-bold tracking-wider"
           >
             Annuler
           </Link>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 disabled:opacity-50 transition-colors"
+            className="inline-flex items-center gap-2.5 rounded-[2px] bg-zen-lime px-7 py-3 font-display text-xs font-extrabold uppercase tracking-wider text-zen-ink hover:bg-zen-lime-dark transition-all disabled:opacity-50"
           >
-            {isSubmitting ? (
-              <>
-                <span className="h-4 w-4 rounded-full border-2 border-white/20 border-t-white animate-spin"></span>
-                Création en cours...
-              </>
-            ) : (
-              <>
-                <CheckCircle2 className="h-4 w-4" />
-                Enregistrer l&apos;offre
-              </>
-            )}
+            <Cpu className="h-4 w-4 text-zen-ink" />
+            <span>{isSubmitting ? "Création en cours..." : "Publier l'offre & les critères →"}</span>
           </button>
         </div>
       </form>

@@ -46,8 +46,13 @@ export async function PATCH(
       );
     }
 
+    const actorEmail =
+      request.headers.get("x-recruiter-email") ||
+      request.headers.get("x-actor-email") ||
+      "recruiter@zen.com";
+
     const jobService = getJobService();
-    const updated = await jobService.updateJob(params.id, parsed.data);
+    const updated = await jobService.updateJob(params.id, parsed.data, actorEmail);
 
     return NextResponse.json({ success: true, data: updated });
   } catch (err: any) {
@@ -58,3 +63,43 @@ export async function PATCH(
     );
   }
 }
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const actorEmail =
+      request.headers.get("x-recruiter-email") ||
+      request.headers.get("x-actor-email") ||
+      "recruiter@zen.com";
+
+    const jobService = getJobService();
+    await jobService.deleteJob(params.id, actorEmail);
+
+    return NextResponse.json({
+      success: true,
+      message: "Offre d'emploi supprimée avec succès.",
+      jobId: params.id,
+    });
+  } catch (err: any) {
+    console.error(`[API Error DELETE /api/jobs/${params.id}]:`, err);
+    if (err.code === "NOT_FOUND") {
+      return NextResponse.json(
+        { success: false, error: err.message || "Offre d'emploi introuvable." },
+        { status: 404 }
+      );
+    }
+    if (err.code === "JOB_HAS_CANDIDATES") {
+      return NextResponse.json(
+        { success: false, error: err.message },
+        { status: 400 }
+      );
+    }
+    return NextResponse.json(
+      { success: false, error: err.message || "Erreur lors de la suppression de l'offre." },
+      { status: 500 }
+    );
+  }
+}
+

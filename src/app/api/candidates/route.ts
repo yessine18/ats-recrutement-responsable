@@ -58,6 +58,13 @@ export async function GET() {
     const candidates = await prisma.candidate.findMany({
       orderBy: { createdAt: "desc" },
       include: {
+        job: {
+          select: {
+            id: true,
+            title: true,
+            department: true,
+          },
+        },
         documents: {
           select: {
             id: true,
@@ -78,7 +85,9 @@ export async function GET() {
       success: true,
       data: candidates.map((c) => ({
         id: c.id,
-        jobId: c.jobId,
+        jobId: c.job?.id || c.jobId || null,
+        jobTitle: c.job?.title || null,
+        jobDepartment: c.job?.department || null,
         fullName: c.fullName,
         email: c.email,
         phone: c.phone,

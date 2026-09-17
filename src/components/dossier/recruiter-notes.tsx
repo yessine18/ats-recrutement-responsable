@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { MessageSquare, Plus, Clock, User, Send, AlertCircle } from "lucide-react";
+import { Send, AlertCircle, Clock } from "lucide-react";
 
 export interface CandidateNoteItem {
   id: string;
@@ -18,7 +18,7 @@ interface RecruiterNotesProps {
 export function RecruiterNotes({ candidateId, initialNotes }: RecruiterNotesProps) {
   const [notes, setNotes] = useState<CandidateNoteItem[]>(initialNotes);
   const [content, setContent] = useState("");
-  const [authorName, setAuthorName] = useState("Recruteur RH");
+  const [authorName, setAuthorName] = useState("Yessine Fakhfakh");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,7 +34,7 @@ export function RecruiterNotes({ candidateId, initialNotes }: RecruiterNotesProp
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          authorName: authorName.trim() || "Recruteur RH",
+          authorName: authorName.trim() || "Yessine Fakhfakh",
           content: content.trim(),
         }),
       });
@@ -63,61 +63,58 @@ export function RecruiterNotes({ candidateId, initialNotes }: RecruiterNotesProp
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-6 animate-fadeIn">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div>
-          <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-            <MessageSquare className="h-5 w-5 text-indigo-600" />
-            Notes Internes du Recruteur ({notes.length})
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Observations strictement humaines, indépendantes des analyses automatisées de l&apos;IA.
+    <div className="bg-white border border-zen-line p-6 sm:p-8 space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-zen-line gap-2">
+        <div className="space-y-1">
+          <h3 className="font-display text-lg font-extrabold text-zen-ink m-0">
+            Journal de Bord des Recruteurs ({notes.length})
+          </h3>
+          <p className="text-xs text-zen-muted font-sans m-0">
+            Observations d&apos;entretien et avis collégiaux. Ces notes restent confidentielles pour l&apos;équipe RH.
           </p>
         </div>
-        <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-          Tier 3 — Notes Humaines
+        <span className="font-display text-[10px] text-zen-green uppercase px-2.5 py-1 rounded-[2px] bg-zen-paper border border-zen-line font-bold self-start sm:self-center">
+          Supervision Humaine
         </span>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
-          {error}
+        <div className="rounded-[2px] border border-zen-danger bg-zen-danger-soft p-3 text-xs text-zen-danger font-display font-bold flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
-      {/* Add note form */}
-      <form onSubmit={handleAddNote} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="sm:w-1/3">
-            <label htmlFor="author" className="block text-[11px] font-semibold text-slate-600 mb-1">
+      {/* Add Note Form (.finder-card style) */}
+      <form onSubmit={handleAddNote} className="space-y-4 rounded-[2px] border border-zen-line bg-zen-paper p-5">
+        <div className="flex flex-col sm:flex-row gap-4">
+          <div className="sm:w-1/3 space-y-1.5">
+            <label htmlFor="author" className="block font-display text-xs uppercase text-zen-muted font-bold">
               Auteur de la note
             </label>
-            <div className="relative">
-              <User className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
-              <input
-                id="author"
-                type="text"
-                value={authorName}
-                onChange={(e) => setAuthorName(e.target.value)}
-                placeholder="Votre nom ou rôle"
-                className="w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"
-              />
-            </div>
+            <input
+              id="author"
+              type="text"
+              value={authorName}
+              onChange={(e) => setAuthorName(e.target.value)}
+              placeholder="Ex : Sarah (Lead Tech)"
+              className="w-full h-11 rounded-[2px] border border-zen-line bg-white px-3 font-display text-xs text-zen-ink font-bold focus:border-zen-ink focus:outline-none"
+            />
           </div>
 
-          <div className="sm:w-2/3">
-            <label htmlFor="noteContent" className="block text-[11px] font-semibold text-slate-600 mb-1">
-              Observation ou débriefing d&apos;entretien
+          <div className="sm:w-2/3 space-y-1.5">
+            <label htmlFor="noteContent" className="block font-display text-xs uppercase text-zen-muted font-bold">
+              Observation ou débriefing
             </label>
             <textarea
               id="noteContent"
               rows={2}
               required
-              placeholder="Ex: Candidat très à l'aise sur l'architecture backend, point d'attention sur les délais de disponibilité..."
+              placeholder="Ex : Très bon échange sur l'architecture. Points de confirmation sur les compétences en automatisation..."
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"
+              className="w-full rounded-[2px] border border-zen-line bg-white p-3 font-sans text-xs text-zen-ink focus:border-zen-ink focus:outline-none"
             />
           </div>
         </div>
@@ -126,14 +123,14 @@ export function RecruiterNotes({ candidateId, initialNotes }: RecruiterNotesProp
           <button
             type="submit"
             disabled={isSubmitting || !content.trim()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50 transition-colors"
+            className="btn-press inline-flex items-center gap-2.5 px-6 py-2.5 rounded-[2px] bg-zen-lime text-zen-ink font-display text-xs font-extrabold uppercase tracking-wider hover:bg-zen-lime-dark disabled:opacity-50 transition-all"
           >
             {isSubmitting ? (
               "Enregistrement..."
             ) : (
               <>
-                <Send className="h-3.5 w-3.5" />
-                Ajouter la note
+                <Send className="h-3.5 w-3.5 text-zen-ink" />
+                <span>Ajouter la note →</span>
               </>
             )}
           </button>
@@ -141,34 +138,40 @@ export function RecruiterNotes({ candidateId, initialNotes }: RecruiterNotesProp
       </form>
 
       {/* Notes Chronological Feed */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         {notes.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500">
-            Aucune note rédigée pour ce candidat. Utilisez le formulaire ci-dessus pour consigner vos retours.
+          <div className="rounded-[2px] border border-dashed border-zen-line p-8 text-center font-sans text-xs text-zen-muted">
+            Aucune note rédigée pour ce candidat pour l&apos;instant.
           </div>
         ) : (
           notes.map((note) => (
-            <div
+            <article
               key={note.id}
-              className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-2 hover:border-slate-300 transition-colors"
+              className="card-lift rounded-[2px] border border-zen-line bg-white p-5 space-y-2 hover:border-zen-ink transition-colors"
             >
-              <div className="flex items-center justify-between text-xs text-slate-500">
-                <span className="font-semibold text-slate-900 flex items-center gap-1.5">
-                  <User className="h-3.5 w-3.5 text-slate-500" />
-                  {note.authorName}
-                </span>
-                <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-                  <Clock className="h-3 w-3" />
-                  {new Date(note.createdAt).toLocaleString("fr-FR", {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })}
-                </span>
+              <div className="flex items-center justify-between pb-2 border-b border-zen-line text-xs">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-[2px] bg-zen-ink text-zen-lime font-display text-xs font-extrabold">
+                    {note.authorName.slice(0, 1).toUpperCase()}
+                  </div>
+                  <span className="font-display font-bold text-zen-ink">
+                    {note.authorName}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 text-xs text-zen-muted font-sans">
+                  <Clock className="h-3.5 w-3.5" />
+                  <span>
+                    {new Date(note.createdAt).toLocaleString("fr-FR", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
+                  </span>
+                </div>
               </div>
-              <div className="text-xs text-slate-700 whitespace-pre-line leading-relaxed pl-5 border-l-2 border-slate-200">
+              <p className="text-xs sm:text-sm text-zen-ink font-sans leading-relaxed whitespace-pre-line m-0 pt-1">
                 {note.content}
-              </div>
-            </div>
+              </p>
+            </article>
           ))
         )}
       </div>

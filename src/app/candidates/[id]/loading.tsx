@@ -2,39 +2,47 @@ import React from "react";
 
 export default function CandidateDossierLoading() {
   return (
-    <div className="space-y-6 animate-pulse pb-16">
-      <div className="h-4 w-40 bg-slate-200 rounded" />
+    <div className="w-full max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-12 py-10 lg:py-14 space-y-8 animate-pulse pb-16">
+      {/* Back button skeleton */}
+      <div className="h-4 w-32 bg-zen-line rounded-[2px]" />
 
-      {/* Header Skeleton */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-        <div className="flex items-center gap-4">
-          <div className="h-14 w-14 rounded-2xl bg-slate-200 shrink-0" />
-          <div className="space-y-2 flex-1">
-            <div className="h-6 w-52 bg-slate-200 rounded-md" />
-            <div className="h-3 w-80 bg-slate-100 rounded" />
+      {/* Signature ZEN Header Skeleton */}
+      <div className="border border-zen-ink-2 bg-zen-ink p-8 rounded-[2px] space-y-6">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/10 pb-6">
+          <div className="flex items-center gap-4">
+            <div className="h-16 w-16 rounded-[2px] bg-zen-ink-2 border border-white/10" />
+            <div className="space-y-2">
+              <div className="h-7 w-64 bg-zen-ink-2 rounded-[2px]" />
+              <div className="h-4 w-80 bg-zen-ink-2/60 rounded-[2px]" />
+            </div>
           </div>
+          <div className="h-9 w-40 bg-zen-ink-2 rounded-[2px]" />
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="space-y-2">
+              <div className="h-3 w-16 bg-zen-ink-2/40 rounded-[2px]" />
+              <div className="h-4 w-28 bg-zen-ink-2 rounded-[2px]" />
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Two Column Skeleton */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      {/* Grid Skeleton */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8 space-y-6">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-            <div className="h-4 w-48 bg-slate-200 rounded" />
+          <div className="border border-zen-line bg-white p-6 rounded-[2px] space-y-4">
+            <div className="h-4 w-48 bg-zen-line rounded-[2px]" />
             <div className="space-y-3">
-              <div className="h-16 w-full bg-slate-100 rounded-xl" />
-              <div className="h-16 w-full bg-slate-100 rounded-xl" />
+              <div className="h-24 w-full bg-zen-paper rounded-[2px]" />
+              <div className="h-24 w-full bg-zen-paper rounded-[2px]" />
             </div>
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-            <div className="h-4 w-40 bg-slate-200 rounded" />
-            <div className="h-12 w-full bg-slate-100 rounded-xl" />
           </div>
         </div>
         <div className="lg:col-span-4 space-y-6">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
-            <div className="h-4 w-32 bg-slate-200 rounded" />
-            <div className="h-20 w-full bg-slate-100 rounded-xl" />
+          <div className="border border-zen-line bg-white p-6 rounded-[2px] space-y-4">
+            <div className="h-4 w-32 bg-zen-line rounded-[2px]" />
+            <div className="h-32 w-full bg-zen-paper rounded-[2px]" />
           </div>
         </div>
       </div>

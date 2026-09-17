@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { AlertCircle, RefreshCw } from "lucide-react";
+import { AlertTriangle, RefreshCw } from "lucide-react";
 
 export default function CandidatesError({
   error,
@@ -11,26 +11,29 @@ export default function CandidatesError({
   reset: () => void;
 }) {
   return (
-    <div className="py-16 text-center space-y-4">
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
-        <AlertCircle className="h-6 w-6" />
+    <div className="py-20 text-center max-w-lg mx-auto space-y-6">
+      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] bg-zen-danger-soft border border-zen-danger/30 text-zen-danger font-display text-[11px] font-extrabold uppercase tracking-wider">
+        <AlertTriangle className="h-3.5 w-3.5 text-zen-danger" />
+        <span>Incident de télémétrie système</span>
       </div>
-      <div className="space-y-1">
-        <h2 className="text-base font-bold text-slate-900">
-          Impossible de charger la liste des candidats
+
+      <div className="space-y-3">
+        <h2 className="font-display text-xl font-extrabold tracking-tight text-zen-ink">
+          Impossible de charger le registre des candidats
         </h2>
-        <p className="text-xs text-slate-500 max-w-md mx-auto">
+        <p className="text-xs text-zen-muted font-sans bg-white p-4 rounded-[2px] border border-zen-line text-left break-all leading-relaxed">
           {error?.message || "Une erreur inattendue est survenue lors de la communication avec la base de données."}
         </p>
       </div>
+
       <div className="pt-2">
         <button
           type="button"
           onClick={() => reset()}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-slate-800 transition-colors"
+          className="inline-flex items-center gap-2 rounded-[2px] bg-zen-ink px-5 py-2.5 text-xs font-display font-extrabold uppercase tracking-wider text-white hover:bg-zen-ink-2 transition-colors border border-zen-ink shadow-sm group"
         >
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>Réessayer</span>
+          <RefreshCw className="h-3.5 w-3.5 text-zen-lime transition-transform group-hover:rotate-45" />
+          <span>Réinitialiser la télémétrie</span>
         </button>
       </div>
     </div>

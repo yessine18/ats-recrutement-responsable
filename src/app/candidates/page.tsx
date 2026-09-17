@@ -7,6 +7,13 @@ export default async function CandidatesPage() {
   const candidates = await prisma.candidate.findMany({
     orderBy: { createdAt: "desc" },
     include: {
+      job: {
+        select: {
+          id: true,
+          title: true,
+          department: true,
+        },
+      },
       documents: {
         select: {
           id: true,
@@ -29,6 +36,9 @@ export default async function CandidatesPage() {
     email: c.email,
     phone: c.phone,
     location: c.location,
+    jobId: c.job?.id || null,
+    jobTitle: c.job?.title || null,
+    jobDepartment: c.job?.department || null,
     pipelineStatus: c.pipelineStatus,
     isDuplicate: c.isDuplicate,
     duplicateOfId: c.duplicateOfId,

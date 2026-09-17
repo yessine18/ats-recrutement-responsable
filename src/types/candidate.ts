@@ -52,3 +52,19 @@ export interface CandidateIngestionResult {
   error?: string;
   warning?: string;
 }
+
+import { PipelineStatus } from "@prisma/client";
+
+export const VALID_PIPELINE_TRANSITIONS: Record<PipelineStatus, PipelineStatus[]> = {
+  [PipelineStatus.NEW]: [PipelineStatus.TO_REVIEW, PipelineStatus.DECISION],
+  [PipelineStatus.TO_REVIEW]: [PipelineStatus.INTERVIEW, PipelineStatus.DECISION, PipelineStatus.NEW],
+  [PipelineStatus.INTERVIEW]: [PipelineStatus.DECISION, PipelineStatus.TO_REVIEW],
+  [PipelineStatus.DECISION]: [PipelineStatus.INTERVIEW, PipelineStatus.TO_REVIEW],
+};
+
+export function isValidPipelineTransition(from: PipelineStatus, to: PipelineStatus): boolean {
+  if (from === to) return true;
+  const allowed = VALID_PIPELINE_TRANSITIONS[from];
+  return allowed ? allowed.includes(to) : false;
+}
+

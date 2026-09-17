@@ -37,8 +37,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const actorEmail =
+      request.headers.get("x-recruiter-email") ||
+      request.headers.get("x-actor-email") ||
+      "recruiter@zen.com";
+
     const jobService = getJobService();
-    const created = await jobService.createJob(parsed.data);
+    const created = await jobService.createJob(parsed.data, actorEmail);
 
     return NextResponse.json(
       { success: true, data: created },

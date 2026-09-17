@@ -11,9 +11,8 @@ import {
   Loader2,
   ArrowRight,
   RefreshCw,
-  Sparkles,
-  ShieldCheck,
-  FileCheck2,
+  Cpu,
+  Shield,
 } from "lucide-react";
 
 interface CvUploadZoneProps {
@@ -47,11 +46,11 @@ export function CvUploadZone({ onUploadSuccess, jobId, compact = false }: CvUplo
       selectedFile.name.toLowerCase().endsWith(".docx");
 
     if (!isPdfOrDocx) {
-      return "Format non supporté. Veuillez sélectionner un document PDF ou DOCX.";
+      return "Format de fichier non pris en charge. Veuillez fournir un document PDF ou DOCX.";
     }
 
     if (selectedFile.size > 10 * 1024 * 1024) {
-      return "Le document dépasse la taille maximale autorisée de 10 Mo.";
+      return "Le document dépasse la limite maximale autorisée de 10 Mo.";
     }
 
     return null;
@@ -114,7 +113,6 @@ export function CvUploadZone({ onUploadSuccess, jobId, compact = false }: CvUplo
     if (jobId) formData.append("jobId", jobId);
 
     try {
-      // Step 2 indicator: processing text and facts with Gemini
       setStatus("processing");
 
       const response = await fetch("/api/candidates", {
@@ -125,7 +123,7 @@ export function CvUploadZone({ onUploadSuccess, jobId, compact = false }: CvUplo
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Erreur lors du traitement du document.");
+        throw new Error(data.error || "Échec lors de l'ingestion du document.");
       }
 
       setStatus("success");
@@ -158,45 +156,45 @@ export function CvUploadZone({ onUploadSuccess, jobId, compact = false }: CvUplo
   };
 
   return (
-    <div className="w-full rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+    <div className="w-full relative bg-white border border-zen-line p-6 sm:p-8 shadow-none before:content-[''] before:absolute before:w-[5px] before:top-[-1px] before:bottom-[-1px] before:left-[-1px] before:bg-zen-lime">
       {/* Upload Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-5 border-b border-zen-line gap-3">
+        <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-semibold tracking-tight text-slate-900">
-              Ingestion de Candidature
+            <span className="font-display text-xs font-extrabold text-zen-lime-dark">01 /</span>
+            <h2 className="font-display text-base font-extrabold text-zen-ink uppercase tracking-tight m-0">
+              Ingestion de CV Candidat
             </h2>
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
-              <FileCheck2 className="h-3 w-3 text-slate-500" />
-              Extraction factuelle
+            <span className="font-display text-[10px] font-bold text-zen-muted bg-zen-paper border border-zen-line px-2 py-0.5 rounded-[2px]">
+              AI-01 FACTUEL
             </span>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Formats acceptés : PDF ou DOCX (max. 10 Mo) • Stockage chiffré & respect RGPD
+          <p className="text-xs text-zen-muted font-sans m-0">
+            Formats acceptés : PDF ou DOCX (limite 10 Mo) • Extraction des faits déclarés sans inférence ni extrapolation
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-          <span>Zéro décision automatisée</span>
+        <div className="flex items-center gap-2 font-display text-[11px] uppercase tracking-wider text-zen-muted font-bold">
+          <Shield className="h-4 w-4 text-zen-green" />
+          <span>Supervision Humaine Garantie</span>
         </div>
       </div>
 
       {/* State 1 & 2: Idle & Selected */}
       {(status === "idle" || status === "selected") && (
-        <div className="mt-4 space-y-4">
+        <div className="mt-6 space-y-4">
           <div
             onDragEnter={handleDrag}
             onDragLeave={handleDrag}
             onDragOver={handleDrag}
             onDrop={handleDrop}
             onClick={() => inputRef.current?.click()}
-            className={`relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 transition-all cursor-pointer text-center ${
+            className={`relative flex flex-col items-center justify-center rounded-[2px] border-2 border-dashed p-10 transition-all cursor-pointer text-center ${
               dragActive
-                ? "border-slate-900 bg-slate-50/80 scale-[0.99]"
+                ? "border-zen-ink bg-zen-paper"
                 : file
-                ? "border-slate-300 bg-slate-50/30"
-                : "border-slate-200 hover:border-slate-300 hover:bg-slate-50/40 bg-slate-50/20"
+                ? "border-zen-ink bg-white"
+                : "border-zen-line hover:border-zen-ink hover:bg-[#fafaf7] bg-white"
             }`}
           >
             <input
@@ -208,14 +206,16 @@ export function CvUploadZone({ onUploadSuccess, jobId, compact = false }: CvUplo
             />
 
             {file ? (
-              <div className="flex flex-col items-center space-y-2 animate-fadeIn">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm">
+              <div className="flex flex-col items-center space-y-3 animate-fadeIn">
+                <div className="flex h-12 w-12 items-center justify-center rounded-[2px] bg-zen-ink text-zen-lime font-display">
                   <FileText className="h-6 w-6" />
                 </div>
-                <div>
-                  <span className="text-sm font-semibold text-slate-900">{file.name}</span>
-                  <div className="text-xs text-slate-500 mt-0.5">
-                    {(file.size / 1024).toFixed(1)} Ko • Fichier prêt pour analyse factuelle
+                <div className="space-y-1">
+                  <div className="font-display text-base font-extrabold text-zen-ink">
+                    {file.name}
+                  </div>
+                  <div className="font-sans text-xs text-zen-muted">
+                    {(file.size / 1024).toFixed(1)} Ko • Prêt pour l&apos;analyse factuelle
                   </div>
                 </div>
                 <button
@@ -224,56 +224,60 @@ export function CvUploadZone({ onUploadSuccess, jobId, compact = false }: CvUplo
                     e.stopPropagation();
                     handleReset();
                   }}
-                  className="text-xs text-slate-500 hover:text-slate-900 hover:underline pt-1 transition-colors"
+                  className="font-display text-xs uppercase tracking-wider text-zen-muted hover:text-zen-ink underline font-bold pt-1"
                 >
-                  Changer de fichier
+                  [ Changer de document ]
                 </button>
               </div>
             ) : (
-              <div className="flex flex-col items-center space-y-2">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition-transform group-hover:scale-105">
+              <div className="flex flex-col items-center space-y-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-[2px] bg-zen-lime text-zen-ink">
                   <UploadCloud className="h-6 w-6" />
                 </div>
                 <div>
-                  <span className="text-sm font-semibold text-slate-900">
-                    Glissez-déposez le CV ici
-                  </span>{" "}
-                  <span className="text-sm text-slate-500">ou cliquez pour parcourir</span>
+                  <span className="font-display text-sm font-extrabold uppercase tracking-wider text-zen-ink">
+                    Glissez-déposez le document ici
+                  </span>
+                  <div className="text-xs text-zen-muted mt-1 font-sans">
+                    ou cliquez pour parcourir les fichiers de votre ordinateur
+                  </div>
                 </div>
-                <p className="text-xs text-slate-400">PDF ou DOCX jusqu&apos;à 10 Mo</p>
+                <span className="font-display text-[10px] uppercase tracking-widest text-zen-muted/80 font-bold">
+                  PDF / DOCX • Jusqu&apos;à 10 Mo
+                </span>
               </div>
             )}
           </div>
 
           {/* Validation Error Banner */}
           {errorMessage && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 flex items-start gap-2.5 animate-fadeIn">
-              <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-rose-600" />
+            <div className="rounded-[2px] border border-zen-danger bg-zen-danger-soft p-4 text-xs text-zen-danger flex items-start gap-3 animate-fadeIn font-display font-bold">
+              <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
 
           {/* File Selected Action Bar */}
           {file && (
-            <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-              <span className="text-xs text-slate-500">
-                1 document prêt à être ingéré
-              </span>
-              <div className="flex items-center gap-2.5">
+            <div className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-zen-line gap-3">
+              <div className="font-sans text-xs text-zen-muted">
+                Document sélectionné avec succès.
+              </div>
+              <div className="flex items-center gap-3 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+                  className="flex-1 sm:flex-none px-5 py-2.5 rounded-[2px] border border-zen-line bg-white font-display text-xs uppercase font-bold text-zen-ink hover:border-zen-ink transition-colors"
                 >
                   Annuler
                 </button>
                 <button
                   type="button"
                   onClick={handleUpload}
-                  className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-slate-800 transition-colors"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2.5 px-6 py-2.5 rounded-[2px] bg-zen-lime text-zen-ink font-display text-xs font-extrabold uppercase tracking-wider hover:bg-zen-lime-dark transition-all"
                 >
-                  <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
-                  <span>Lancer l&apos;extraction factuelle</span>
+                  <Cpu className="h-4 w-4 text-zen-ink" />
+                  <span>Extraire les faits →</span>
                 </button>
               </div>
             </div>
@@ -283,70 +287,68 @@ export function CvUploadZone({ onUploadSuccess, jobId, compact = false }: CvUplo
 
       {/* State 3 & 4: Uploading & Processing */}
       {(status === "uploading" || status === "processing") && (
-        <div className="mt-6 py-8 px-4 flex flex-col items-center justify-center text-center space-y-4 rounded-xl border border-slate-100 bg-slate-50/50">
-          <div className="relative">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm">
-              <Loader2 className="h-6 w-6 animate-spin text-emerald-400" />
-            </div>
+        <div className="mt-6 py-12 px-4 flex flex-col items-center justify-center text-center space-y-4 rounded-[2px] border border-zen-line bg-[#fafaf7]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-[2px] bg-zen-ink text-zen-lime">
+            <Loader2 className="h-6 w-6 animate-spin" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="font-display text-base font-extrabold uppercase tracking-tight text-zen-ink m-0">
               {status === "uploading"
-                ? "Téléversement et stockage sécurisé du document..."
-                : "Extraction des faits par Google Gemini 3.5 Flash Lite..."}
+                ? "Téléversement sécurisé du document..."
+                : "Extraction factuelle par Gemini 3.5 Flash Lite..."}
             </h3>
-            <p className="text-xs text-slate-500 max-w-md">
+            <p className="text-xs text-zen-muted max-w-md font-sans">
               {status === "uploading"
-                ? "Le document est chiffré et stocké de manière sécurisée."
-                : "Extraction stricte des faits verbatim (expériences, compétences, diplômes). Aucun score n'est calculé."}
+                ? "Le document est chiffré et stocké sous protocoles de conformité RGPD."
+                : "Extraction des faits vérifiés (expériences, compétences, formations). Zéro score ou extrapolation."}
             </p>
           </div>
-          <div className="w-48 h-1.5 bg-slate-200 rounded-full overflow-hidden">
-            <div className="h-full bg-slate-900 rounded-full animate-pulse w-3/4" />
+          <div className="w-64 h-1.5 bg-zen-line rounded-none overflow-hidden mt-2">
+            <div className="h-full bg-zen-lime animate-pulse w-3/4" />
           </div>
         </div>
       )}
 
       {/* State 5: Success */}
       {status === "success" && (
-        <div className="mt-6 py-6 text-center space-y-4 animate-fadeIn">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+        <div className="mt-6 py-8 text-center space-y-4 animate-fadeIn border border-zen-line bg-white p-8 rounded-[2px]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[2px] bg-zen-lime text-zen-ink font-display">
             <CheckCircle2 className="h-6 w-6" />
           </div>
 
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900">
-              Candidature enregistrée avec succès
+          <div className="space-y-1">
+            <h3 className="font-display text-lg font-extrabold uppercase tracking-tight text-zen-ink m-0">
+              Candidature Ingérée Avec Succès
             </h3>
-            <p className="text-xs text-slate-500 mt-1">
-              Les faits du CV de <strong>{createdCandidateName || "candidat"}</strong> ont été extraits et indexés avec leurs citations sources.
+            <p className="text-xs text-zen-muted font-sans">
+              Les faits du CV de <strong className="text-zen-ink font-display font-bold">{createdCandidateName || "Candidat"}</strong> ont été extraits et rattachés à leurs preuves textuelles.
             </p>
           </div>
 
-          {/* Warnings (Duplicate or Unreadable) */}
+          {/* Warnings (Duplicate) */}
           {warningMessage && (
-            <div className="mx-auto max-w-lg rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-left text-xs text-amber-900 flex items-start gap-2.5">
-              <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-amber-600" />
+            <div className="mx-auto max-w-lg rounded-[2px] border border-zen-danger bg-zen-danger-soft p-3.5 text-left font-display text-xs text-zen-danger flex items-start gap-2.5">
+              <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-zen-danger" />
               <span>{warningMessage}</span>
             </div>
           )}
 
-          <div className="flex items-center justify-center gap-3 pt-2">
+          <div className="flex items-center justify-center gap-4 pt-2">
             {createdCandidateId && (
               <Link
                 href={`/candidates/${createdCandidateId}`}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-slate-800 transition-colors"
+                className="inline-flex items-center gap-2.5 rounded-[2px] bg-zen-lime px-6 py-2.5 font-display text-xs font-extrabold uppercase tracking-wider text-zen-ink hover:bg-zen-lime-dark transition-all"
               >
                 <span>Ouvrir le dossier candidat</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-4 w-4" />
               </Link>
             )}
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-[2px] border border-zen-line bg-white px-5 py-2.5 font-display text-xs uppercase font-bold text-zen-ink hover:border-zen-ink transition-colors"
             >
-              <RefreshCw className="h-3.5 w-3.5 text-slate-400" />
+              <RefreshCw className="h-3.5 w-3.5 text-zen-muted" />
               <span>Ajouter un autre CV</span>
             </button>
           </div>
@@ -355,23 +357,23 @@ export function CvUploadZone({ onUploadSuccess, jobId, compact = false }: CvUplo
 
       {/* State 6: Error */}
       {status === "error" && (
-        <div className="mt-6 py-6 text-center space-y-4 animate-fadeIn">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
+        <div className="mt-6 py-8 text-center space-y-4 animate-fadeIn border border-zen-danger bg-zen-danger-soft p-8 rounded-[2px]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[2px] bg-[#fff0ec] text-zen-danger">
             <AlertCircle className="h-6 w-6" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="font-display text-base font-extrabold uppercase tracking-tight text-zen-danger m-0">
               Échec de l&apos;ingestion
             </h3>
-            <p className="text-xs text-rose-600 mt-1 max-w-md mx-auto">
-              {errorMessage || "Une erreur est survenue lors du traitement du document."}
+            <p className="font-sans text-xs text-zen-danger/90 mt-1 max-w-md mx-auto">
+              {errorMessage || "Une erreur est survenue lors de l'analyse du document."}
             </p>
           </div>
           <div className="pt-2">
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-[2px] border border-zen-danger bg-white px-5 py-2 font-display text-xs uppercase font-bold text-zen-danger hover:bg-zen-danger-soft transition-colors"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>Réessayer</span>

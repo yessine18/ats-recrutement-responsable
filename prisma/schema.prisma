@@ -94,6 +94,7 @@ enum ParticipantRole {
 enum WorkflowType {
   APPLICATION_INGESTION
   INTERVIEW_SCHEDULED
+  INTERVIEW_COMPLETED
   SLA_REMINDER
 }
 
@@ -242,6 +243,8 @@ model Interview {
   format          InterviewFormat        @default(TECHNICAL)
   meetingUrl      String?
   status          InterviewStatus        @default(SCHEDULED)
+  completedAt     DateTime?
+  feedbackDueAt   DateTime?
   createdAt       DateTime               @default(now())
   updatedAt       DateTime               @updatedAt
 
@@ -249,6 +252,7 @@ model Interview {
   participants    InterviewParticipant[]
 
   @@index([candidateId])
+  @@index([status, feedbackDueAt])
   @@map("interviews")
 }
 
