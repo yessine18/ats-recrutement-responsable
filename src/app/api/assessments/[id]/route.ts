@@ -27,8 +27,15 @@ export async function PATCH(
     return NextResponse.json({ success: true, data: updated });
   } catch (err: any) {
     console.error(`[API Error PATCH /api/assessments/${params.id}]:`, err);
+    const isNotFound = err?.message?.toLowerCase().includes("introuvable") || err?.message?.toLowerCase().includes("non trouv");
+    if (isNotFound) {
+      return NextResponse.json(
+        { success: false, error: err.message },
+        { status: 404 }
+      );
+    }
     return NextResponse.json(
-      { success: false, error: err.message || "Erreur lors de la modification de l'évaluation." },
+      { success: false, error: "Une erreur interne est survenue lors de la modification de l'évaluation." },
       { status: 500 }
     );
   }

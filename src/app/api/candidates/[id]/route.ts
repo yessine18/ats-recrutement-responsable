@@ -4,6 +4,7 @@ import { PipelineStatus, HiringDecision } from "@prisma/client";
 import { z } from "zod";
 import { auditService, AuditAction } from "@/server/domain/audit.service";
 import { getStorageService } from "@/server/integrations/storage/storage.service";
+import { getAuthenticatedActorEmail } from "@/server/domain/auth";
 
 import { isValidPipelineTransition } from "@/types/candidate";
 
@@ -157,10 +158,7 @@ export async function PATCH(
       );
     }
 
-    const actorEmail =
-      request.headers.get("x-recruiter-email") ||
-      request.headers.get("x-actor-email") ||
-      "recruiter@zen.com";
+    const actorEmail = getAuthenticatedActorEmail(request);
 
     const previous = await prisma.candidate.findUnique({
       where: { id: params.id },
@@ -306,10 +304,7 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   try {
-    const actorEmail =
-      request.headers.get("x-recruiter-email") ||
-      request.headers.get("x-actor-email") ||
-      "recruiter@zen.com";
+    const actorEmail = getAuthenticatedActorEmail(request);
 
     const candidate = await prisma.candidate.findUnique({
       where: { id: params.id },

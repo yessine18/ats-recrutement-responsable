@@ -13,7 +13,7 @@ export async function DELETE(
   } catch (err: any) {
     console.error(`[API Error DELETE /api/jobs/${params.id}/criteria/${params.criterionId}]:`, err);
     return NextResponse.json(
-      { success: false, error: err.message || "Erreur lors de la suppression du critère." },
+      { success: false, error: "Une erreur interne est survenue lors de la suppression du critère." },
       { status: 500 }
     );
   }

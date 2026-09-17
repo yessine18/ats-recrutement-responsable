@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getJobService } from "@/server/domain/job.service";
+import { getAuthenticatedActorEmail } from "@/server/domain/auth";
 import { createJobSchema } from "@/types/job";
 import { JobStatus } from "@prisma/client";
 
@@ -37,10 +38,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const actorEmail =
-      request.headers.get("x-recruiter-email") ||
-      request.headers.get("x-actor-email") ||
-      "recruiter@zen.com";
+    const actorEmail = getAuthenticatedActorEmail(request);
 
     const jobService = getJobService();
     const created = await jobService.createJob(parsed.data, actorEmail);
@@ -52,7 +50,7 @@ export async function POST(request: NextRequest) {
   } catch (err: any) {
     console.error("[API Error POST /api/jobs]:", err);
     return NextResponse.json(
-      { success: false, error: err.message || "Erreur lors de la création de l'offre." },
+      { success: false, error: "Une erreur interne est survenue lors de la création de l'offre." },
       { status: 500 }
     );
   }

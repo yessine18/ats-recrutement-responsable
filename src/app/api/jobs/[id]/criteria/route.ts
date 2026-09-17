@@ -31,7 +31,7 @@ export async function POST(
   } catch (err: any) {
     console.error(`[API Error POST /api/jobs/${params.id}/criteria]:`, err);
     return NextResponse.json(
-      { success: false, error: err.message || "Erreur lors de l'ajout du critère." },
+      { success: false, error: "Une erreur interne est survenue lors de l'ajout du critère." },
       { status: 500 }
     );
   }

@@ -91,43 +91,46 @@ export class InterviewService {
       input.title ||
       `Entretien ${input.format} — ${candidate.fullName} [${candidate.job.title}]`;
 
-    // 3. Persist local Interview and participants in PostgreSQL
-    const interview = await prisma.interview.create({
-      data: {
-        candidateId,
-        title,
-        scheduledAt: scheduledDate,
-        durationMinutes: input.durationMinutes,
-        format: input.format,
-        meetingUrl: input.location,
-        status: InterviewStatus.SCHEDULED,
-        participants: {
-          create: [
-            {
-              email: candidate.email,
-              name: candidate.fullName,
-              role: ParticipantRole.CANDIDATE,
-            },
-            {
-              email: recruiterEmail,
-              name: recruiterName,
-              role: ParticipantRole.INTERVIEWER,
-            },
-          ],
+    // 3. Persist local Interview and update candidate pipelineStatus atomically
+    const interview = await prisma.$transaction(async (tx) => {
+      const createdInterview = await tx.interview.create({
+        data: {
+          candidateId,
+          title,
+          scheduledAt: scheduledDate,
+          durationMinutes: input.durationMinutes,
+          format: input.format,
+          meetingUrl: input.location,
+          status: InterviewStatus.SCHEDULED,
+          participants: {
+            create: [
+              {
+                email: candidate.email,
+                name: candidate.fullName,
+                role: ParticipantRole.CANDIDATE,
+              },
+              {
+                email: recruiterEmail,
+                name: recruiterName,
+                role: ParticipantRole.INTERVIEWER,
+              },
+            ],
+          },
         },
-      },
-      include: {
-        participants: true,
-      },
-    });
-
-    // 4. Update candidate pipelineStatus to INTERVIEW if applicable
-    if (candidate.pipelineStatus === PipelineStatus.NEW || candidate.pipelineStatus === PipelineStatus.TO_REVIEW) {
-      await prisma.candidate.update({
-        where: { id: candidateId },
-        data: { pipelineStatus: PipelineStatus.INTERVIEW },
+        include: {
+          participants: true,
+        },
       });
-    }
+
+      if (candidate.pipelineStatus === PipelineStatus.NEW || candidate.pipelineStatus === PipelineStatus.TO_REVIEW) {
+        await tx.candidate.update({
+          where: { id: candidateId },
+          data: { pipelineStatus: PipelineStatus.INTERVIEW },
+        });
+      }
+
+      return createdInterview;
+    });
 
     // 5. Construct contract payload for n8n
     const n8nPayload: N8nInterviewScheduledPayload = {

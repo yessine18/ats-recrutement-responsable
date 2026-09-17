@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: err.message || "Erreur lors de la récupération des entretiens.",
+        error: "Une erreur interne est survenue lors de la récupération des entretiens.",
       },
       { status: 500 }
     );

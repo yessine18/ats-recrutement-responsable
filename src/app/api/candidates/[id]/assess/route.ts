@@ -41,8 +41,15 @@ export async function POST(
       );
     }
 
+    if (err.message && err.message.includes("introuvable")) {
+      return NextResponse.json(
+        { success: false, error: err.message },
+        { status: 404 }
+      );
+    }
+
     return NextResponse.json(
-      { success: false, error: err.message || "Erreur lors de l'évaluation des critères." },
+      { success: false, error: "Une erreur interne est survenue lors de l'évaluation des critères." },
       { status: 500 }
     );
   }

@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { env } from "@/lib/env";
 
 export interface IStorageService {
   upload(fileKey: string, buffer: Buffer, mimeType: string): Promise<string>;
@@ -214,7 +215,7 @@ export function getStorageService(): IStorageService {
     return storageInstance;
   }
 
-  const driver = process.env.STORAGE_DRIVER || "auto";
+  const driver = env.STORAGE_DRIVER || process.env.STORAGE_DRIVER || "auto";
 
   if (driver === "local") {
     storageInstance = new LocalStorageService();

@@ -63,7 +63,7 @@ export async function GET(
     return NextResponse.json(
       {
         success: false,
-        error: err.message || "Erreur lors de la récupération du statut du feedback.",
+        error: "Une erreur interne est survenue lors de la récupération du statut du feedback.",
       },
       { status: 500 }
     );

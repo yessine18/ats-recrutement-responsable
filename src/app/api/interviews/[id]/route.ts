@@ -30,7 +30,7 @@ export async function GET(
     return NextResponse.json(
       {
         success: false,
-        error: err.message || "Erreur lors du chargement de l'entretien.",
+        error: "Une erreur interne est survenue lors du chargement de l'entretien.",
       },
       { status: 500 }
     );

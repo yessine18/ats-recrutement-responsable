@@ -46,9 +46,12 @@ export async function POST(
       { status: 201 }
     );
   } catch (err: any) {
+    if (err.message && err.message.includes("introuvable")) {
+      return NextResponse.json({ success: false, error: err.message }, { status: 404 });
+    }
     console.error(`[API Error POST /api/candidates/${params.id}/notes]:`, err);
     return NextResponse.json(
-      { success: false, error: err.message || "Erreur lors de l'ajout de la note." },
+      { success: false, error: "Une erreur interne est survenue lors de l'ajout de la note." },
       { status: 500 }
     );
   }

@@ -147,10 +147,3 @@ export function getGeminiService(): IGeminiService {
   }
   return geminiServiceInstance;
 }
-
-/**
- * Test helper to inject mock Gemini service implementations
- */
-export function setGeminiService(service: IGeminiService | null): void {
-  geminiServiceInstance = service;
-}

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { interviewService } from "@/server/domain/interview.service";
+import { getAuthenticatedActorEmail } from "@/server/domain/auth";
 import { feedbackActionSchema } from "@/types/interview";
 import { ZodError } from "zod";
 
@@ -31,11 +32,7 @@ export async function POST(
     const body = await request.json();
     const validatedInput = feedbackActionSchema.parse(body);
 
-    // In a production app, actorEmail would come from session/JWT.
-    // For now we use the header, recruiterEmail from body if provided, or default demo recruiter.
-    const actorEmail =
-      request.headers.get("x-recruiter-email") ||
-      "yessine.fakhfakh@enis.tn";
+    const actorEmail = getAuthenticatedActorEmail(request);
 
     let result: any;
 
@@ -102,7 +99,7 @@ export async function POST(
     return NextResponse.json(
       {
         success: false,
-        error: err.message || "Erreur lors de l'exécution de l'action de feedback.",
+        error: "Une erreur interne est survenue lors de l'exécution de l'action de feedback.",
       },
       { status: 500 }
     );

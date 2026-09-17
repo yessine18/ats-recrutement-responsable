@@ -7,10 +7,9 @@ import { interviewService } from "@/server/domain/interview.service";
  * Can be triggered periodically by an external scheduler (e.g. Vercel Cron, GitHub Actions, cron job).
  *
  * Security:
- * Requires CRON_SECRET via:
+ * Requires CRON_SECRET via headers:
  * - Authorization: Bearer <secret>
  * - x-cron-secret: <secret>
- * - Query parameter: ?key=<secret>
  */
 export async function GET(req: NextRequest) {
   return handleCron(req);
@@ -35,15 +34,12 @@ async function handleCron(req: NextRequest) {
 
   const authHeader = req.headers.get("authorization");
   const customHeader = req.headers.get("x-cron-secret");
-  const queryKey = req.nextUrl.searchParams.get("key");
 
   let providedToken: string | null = null;
   if (authHeader && authHeader.startsWith("Bearer ")) {
     providedToken = authHeader.substring(7).trim();
   } else if (customHeader) {
     providedToken = customHeader.trim();
-  } else if (queryKey) {
-    providedToken = queryKey.trim();
   }
 
   if (!providedToken || providedToken !== expectedSecret) {
@@ -72,7 +68,7 @@ async function handleCron(req: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: error?.message || "Erreur interne du serveur lors de la vérification du SLA.",
+        error: "Erreur interne du serveur lors de la vérification du SLA.",
       },
       { status: 500 }
     );

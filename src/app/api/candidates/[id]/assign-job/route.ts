@@ -26,9 +26,12 @@ export async function POST(
 
     return NextResponse.json({ success: true, data: updated });
   } catch (err: any) {
+    if (err.message && err.message.includes("introuvable")) {
+      return NextResponse.json({ success: false, error: err.message }, { status: 404 });
+    }
     console.error(`[API Error POST /api/candidates/${params.id}/assign-job]:`, err);
     return NextResponse.json(
-      { success: false, error: err.message || "Erreur lors de l'assignation du candidat au poste." },
+      { success: false, error: "Une erreur interne est survenue lors de l'assignation du candidat au poste." },
       { status: 500 }
     );
   }

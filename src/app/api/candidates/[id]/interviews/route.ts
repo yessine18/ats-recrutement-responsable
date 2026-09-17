@@ -12,7 +12,7 @@ export async function GET(
   } catch (err: any) {
     console.error(`[API Error GET /api/candidates/${params.id}/interviews]:`, err);
     return NextResponse.json(
-      { success: false, error: err.message || "Erreur lors de la récupération des entretiens." },
+      { success: false, error: "Une erreur interne est survenue lors de la récupération des entretiens." },
       { status: 500 }
     );
   }
